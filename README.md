@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rimai Labs · Client portal
 
-## Getting Started
+Installable web app (PWA) where each Rimai Labs client follows their project, and where Rimai Labs runs every project from one panel.
 
-First, run the development server:
+**Clients** sign in with a 6-digit code sent to their email and see:
+
+- **Home**: progress ring, current stage, estimated delivery, what is waiting on them.
+- **Approvals**: approve each delivery or request changes with a comment.
+- **Files**: upload photos, logo, menu, documents (up to 25 MB each).
+- **Payments**: their installments (50/50 or 3 parts), what is paid and what is due, with a WhatsApp button to arrange payment.
+- **Catalog**: edit their own products, prices and availability.
+
+**Rimai Labs (admin)**: overview with active projects, pending approvals, money to collect and new leads; create clients (the package sets the installments); move stages and leave notes; request approvals; add charges and mark them paid; see files and catalog.
+
+**Free check-up** (`/diagnostico`, public): 9 questions about Google profile, Maps, website, reviews, WhatsApp and more. The owner sees their score and what is missing; leaving their details creates a lead in the admin panel. No prices are shown on any public page.
+
+Spanish, English and Portuguese everywhere (switch in the header). Responsive for phone, iPad and laptop; installable from the browser ("Add to Home Screen").
+
+## Stack
+
+- Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Zod
+- **Neon Postgres** (free plan) for data, through server actions that check who is signed in on every call
+- **Vercel Blob** (free on Hobby) for uploaded files, uploaded straight from the browser with short-lived tokens
+- Own email-code sign-in (codes and session tokens stored hashed, httpOnly cookie, 60-day sessions); email via **Resend**
+- Service worker for an offline shell, web manifest with maskable icons
+
+Why not Supabase: the free account already holds two active projects. Why not Firebase: Cloud Storage now needs the paid Blaze plan.
+
+## Demo mode
+
+With no `DATABASE_URL`, the app runs in demo mode: fictional businesses (Panadería Sol de Oro, Barbería Corte Fino, Norte Builders; people and emails are made up) saved only in the visitor's browser. The sign-in screen shows "View as client" and "View as Rimai Labs". Nothing is sent anywhere.
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev            # demo mode at http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+With a database: copy `.env.example` to `.env.local`, fill it in (or `vercel env pull .env.local`), then
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run db:migrate     # creates the tables in db/schema.sql
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Without `RESEND_API_KEY`, sign-in codes are printed in the terminal instead of emailed.
 
-## Learn More
+## Go live on Vercel
 
-To learn more about Next.js, take a look at the following resources:
+1. Import this repo in Vercel.
+2. Storage → add **Neon** (free) and a **Blob** store (public) to the project. They set `DATABASE_URL` and `BLOB_READ_WRITE_TOKEN`.
+3. Add `ADMIN_EMAILS` (your email), `RESEND_API_KEY` and `EMAIL_FROM` (a domain verified in Resend).
+4. Run `npm run db:migrate` once with the production `DATABASE_URL`, then redeploy.
+5. In the panel, create a client with the email they will use. They open the portal, type that email and get their code.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Uploaded files live at long random URLs on Vercel Blob (public store). Fine for photos that end up on the client's website; do not upload private documents such as IDs.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project layout
 
-## Deploy on Vercel
+```
+src/app/            routes: / (sign-in), /portal/*, /admin/*, /diagnostico, /api/upload
+src/components/     shell, UI kit, project widgets (timeline, approvals, files, catalog)
+src/lib/data/       one PortalApi interface: demo (localStorage) and remote (server actions)
+src/lib/server/     database, sign-in and every server action, each one checks permissions
+src/lib/i18n/       es, en, pt dictionaries
+db/schema.sql       Postgres schema
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Use of AI
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This project was built with Claude (Anthropic) as a coding assistant, under the direction of Rimai Labs: architecture, code, translations and review in phone, iPad and laptop sizes. All decisions about the business, content and design were made by Rimai Labs, and the code was reviewed before publishing. The app itself does not use AI and does not mention it to clients.
+
+## Next steps
+
+- Online card payments (Stripe Payment Links per installment).
+- Push notifications when an approval is requested or a stage changes.
+- Public catalog page per client, fed by the catalog editor.
