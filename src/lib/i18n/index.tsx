@@ -30,8 +30,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const saved = localStorage.getItem(KEY) as Lang | null;
-    const nav = navigator.language.slice(0, 2) as Lang;
-    const next = saved && LANGS.includes(saved) ? saved : LANGS.includes(nav) ? nav : "es";
+    // Device language first (any of the user's preferred languages we support); English for everything else.
+    const device = (navigator.languages?.length ? navigator.languages : [navigator.language])
+      .map((l) => l.slice(0, 2).toLowerCase() as Lang)
+      .find((l) => LANGS.includes(l));
+    const next = saved && LANGS.includes(saved) ? saved : (device ?? "en");
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reading browser-only preference after hydration
     setLangState(next);
   }, []);
