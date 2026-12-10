@@ -121,3 +121,11 @@ create table if not exists sessions (
   expires_at timestamptz not null
 );
 create index if not exists sessions_expiry_idx on sessions (expires_at);
+
+-- Fixed-window counters that slow down brute force and spam (sign-in codes, free check-up).
+create table if not exists rate_limits (
+  key      text primary key,
+  hits     int not null default 0,
+  reset_at timestamptz not null
+);
+create index if not exists rate_limits_reset_idx on rate_limits (reset_at);
