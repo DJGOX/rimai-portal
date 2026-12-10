@@ -6,7 +6,7 @@ import { useEffect, type ComponentType, type ReactNode } from "react";
 import { whatsappLink } from "@/lib/domain";
 import { useI18n } from "@/lib/i18n";
 import type { Role } from "@/lib/types";
-import { Logo } from "./brand";
+import { SiteLogo } from "./brand";
 import { DemoBanner } from "./demo-banner";
 import { IconLogout, IconWhatsApp } from "./icons";
 import { LangSwitch } from "./lang-switch";
@@ -37,7 +37,7 @@ export function AppShell({ role, nav, children }: { role: Role; nav: NavItem[]; 
   if (role === "client" && !session.clientId) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-6 px-6 text-center">
-        <Logo />
+        <SiteLogo />
         <p className="text-lg">{t.login.noAccount}</p>
         <LinkButton href={whatsappLink(`${session.email}`)} target="_blank" rel="noopener">
           <IconWhatsApp /> {t.common.whatsapp}
@@ -57,9 +57,7 @@ export function AppShell({ role, nav, children }: { role: Role; nav: NavItem[]; 
       <div className="flex">
         {/* sidebar: tablet landscape and up */}
         <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-line bg-white px-4 py-6 lg:flex">
-          <Link href={nav[0].href} className="px-3">
-            <Logo className="h-8" />
-          </Link>
+          <SiteLogo className="h-8" linkClassName="self-start px-3" />
           <nav className="mt-10 flex flex-col gap-1">
             {nav.map((n) => (
               <Link
@@ -91,9 +89,7 @@ export function AppShell({ role, nav, children }: { role: Role; nav: NavItem[]; 
         <div className="min-w-0 flex-1">
           {/* top bar: phone and portrait tablet */}
           <header className="glass sticky top-0 z-30 flex items-center justify-between border-b border-line/70 px-4 py-3 sm:px-6 lg:hidden">
-            <Link href={nav[0].href}>
-              <Logo className="h-6" />
-            </Link>
+            <SiteLogo className="h-6" />
             <div className="flex items-center gap-2">
               <LangSwitch />
               <button onClick={() => signOut()} aria-label={t.common.signOut} className="grid size-9 place-items-center rounded-full text-mute hover:bg-paper">

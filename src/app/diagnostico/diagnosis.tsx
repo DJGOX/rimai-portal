@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Logo } from "@/components/brand";
+import { SiteLogo } from "@/components/brand";
 import { DemoBanner } from "@/components/demo-banner";
 import { IconArrow, IconBack, IconCheck, IconCheckCircle, IconWhatsApp } from "@/components/icons";
 import { LangSwitch } from "@/components/lang-switch";
 import { Button, Card, cx, Field, Input, LinkButton, ProgressRing } from "@/components/ui";
 import { api } from "@/lib/data";
-import { DIAGNOSIS_ITEMS, diagnosisScore, SITE_URL, whatsappLink } from "@/lib/domain";
+import { DIAGNOSIS_ITEMS, diagnosisScore, whatsappLink } from "@/lib/domain";
 import { fill, useI18n } from "@/lib/i18n";
 
 type Answer = "yes" | "no" | "unsure";
@@ -62,9 +62,7 @@ export function Diagnosis() {
     <div className="flex min-h-dvh flex-col bg-gradient-to-b from-white via-white to-paper">
       <DemoBanner />
       <header className="flex items-center justify-between px-5 py-5 sm:px-10">
-        <a href={SITE_URL}>
-          <Logo className="h-7 sm:h-8" />
-        </a>
+        <SiteLogo className="h-7 sm:h-8" />
         <LangSwitch />
       </header>
 

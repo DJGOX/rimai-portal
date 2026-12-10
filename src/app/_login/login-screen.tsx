@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Logo } from "@/components/brand";
+import { SiteLogo } from "@/components/brand";
 import { DemoBanner } from "@/components/demo-banner";
 import { IconArrow, IconCheckCircle, IconImage, IconCard, IconSpark } from "@/components/icons";
 import { LangSwitch } from "@/components/lang-switch";
@@ -68,7 +68,7 @@ export function LoginScreen() {
     <div className="flex min-h-dvh flex-col">
       <DemoBanner />
       <header className="flex items-center justify-between px-5 py-5 sm:px-10">
-        <Logo className="h-7 sm:h-8" />
+        <SiteLogo className="h-7 sm:h-8" />
         <LangSwitch />
       </header>
 
