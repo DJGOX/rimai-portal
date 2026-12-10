@@ -1,5 +1,6 @@
 "use client";
 
+import { Flag } from "@/components/flags";
 import { useEffect, useState } from "react";
 import { IconWhatsApp } from "@/components/icons";
 import { Badge, Card, Empty, LinkButton, PageHeader, Select, Spinner } from "@/components/ui";
@@ -45,7 +46,7 @@ export default function LeadsPage() {
                       <Badge tone={tone}>
                         {t.admin.score} {l.score}/100
                       </Badge>
-                      <Badge>{l.lang.toUpperCase()}</Badge>
+                      <Flag lang={l.lang} className="h-[14px] w-[21px]" />
                     </div>
                     <p className="mt-1 text-sm text-mute">
                       {l.contactName} · {l.phone}

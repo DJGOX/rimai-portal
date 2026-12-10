@@ -1,5 +1,6 @@
 "use client";
 
+import { Flag, FLAG_EMOJI, LANG_NAMES } from "@/components/flags";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { IconArrow, IconPlus } from "@/components/icons";
@@ -72,7 +73,7 @@ function NewClientForm({ onDone }: { onDone: () => void }) {
           <Select value={v.lang} onChange={set("lang")}>
             {LANGS.map((l) => (
               <option key={l} value={l}>
-                {l.toUpperCase()}
+                {FLAG_EMOJI[l]} {LANG_NAMES[l]}
               </option>
             ))}
           </Select>
@@ -154,7 +155,7 @@ export default function ClientsPage() {
                   </div>
                   <div className="mt-4 flex items-center justify-between text-sm text-mute">
                     <span>
-                      {c.city} · {c.lang.toUpperCase()} · {fmtDate(c.createdAt)}
+                      {c.city} · <Flag lang={c.lang} className="inline h-[12px] w-[18px] align-[-1px]" /> · {fmtDate(c.createdAt)}
                     </span>
                     <IconArrow className="size-5 transition group-hover:translate-x-1 group-hover:text-teal" />
                   </div>
