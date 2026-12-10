@@ -3,11 +3,15 @@ import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto
 import { cookies } from "next/headers";
 import type { Session } from "../types";
 import { one, q } from "./db";
+import { clientIp, hit, isBlocked, pruneRateLimits } from "./rate-limit";
 
 const COOKIE = "rimai_session";
 const SESSION_DAYS = 60;
 const CODE_MINUTES = 10;
 const MAX_ATTEMPTS = 5;
+// Across all codes: at most 10 wrong codes per email per hour, so asking for new codes
+// does not reset the guessing budget (10 guesses/hour against 1,000,000 combinations).
+const MAX_FAILS_PER_HOUR = 10;
 
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 const norm = (email: string) => email.trim().toLowerCase();
@@ -76,8 +80,13 @@ async function sendEmail(to: string, code: string) {
 
 export async function requestCode(rawEmail: string) {
   const email = norm(rawEmail);
+  // Limits per visitor IP (any email) and per email, so nobody can flood inboxes or the mail account.
+  const ip = await clientIp();
+  if (!(await hit(`code-ip:${ip}`, 10, 15 * 60))) return;
   // Same answer for known and unknown emails, so nobody can probe who is a client.
   if (!(await identify(email))) return;
+  if (!(await hit(`code-email:${email}`, 6, 60 * 60))) return;
+  await pruneRateLimits();
   // One code per minute per email.
   const recent = await one("select 1 from login_codes where email = $1 and expires_at > now() + make_interval(mins => $2)", [email, CODE_MINUTES - 1]);
   if (recent) return;
@@ -93,6 +102,9 @@ export async function requestCode(rawEmail: string) {
 
 export async function verifyCode(rawEmail: string, code: string): Promise<Session | null> {
   const email = norm(rawEmail);
+  const ip = await clientIp();
+  if (!(await hit(`verify-ip:${ip}`, 30, 15 * 60))) return null;
+  if (await isBlocked(`fail-email:${email}`, MAX_FAILS_PER_HOUR)) return null;
   const row = await one<{ code_hash: string; attempts: number; expired: boolean }>(
     "select code_hash, attempts, expires_at < now() as expired from login_codes where email = $1",
     [email],
@@ -102,6 +114,7 @@ export async function verifyCode(rawEmail: string, code: string): Promise<Sessio
   const b = Buffer.from(hash(email + ":" + code.trim()));
   if (a.length !== b.length || !timingSafeEqual(a, b)) {
     await q("update login_codes set attempts = attempts + 1 where email = $1", [email]);
+    await hit(`fail-email:${email}`, MAX_FAILS_PER_HOUR, 60 * 60);
     return null;
   }
   await q("delete from login_codes where email = $1", [email]);
@@ -115,6 +128,9 @@ export async function verifyCode(rawEmail: string, code: string): Promise<Sessio
     [hash(token), email, who.role, who.clientId, SESSION_DAYS],
   );
   await q("delete from sessions where expires_at < now()");
+  // Drop any session cookie the browser had before signing in (no session fixation).
+  const old = (await cookies()).get(COOKIE)?.value;
+  if (old) await q("delete from sessions where token_hash = $1", [hash(old)]);
   (await cookies()).set(COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

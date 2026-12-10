@@ -16,6 +16,7 @@ import type {
 } from "../types";
 import { currentSession, endSession, requestCode, requireAdmin, requireClient, requireProject, verifyCode } from "./auth";
 import { one, q } from "./db";
+import { clientIp, hit } from "./rate-limit";
 
 // ------------------------------------------------------------- selects
 
@@ -34,7 +35,9 @@ const id = z.string().uuid();
 const text = (max: number) => z.string().trim().max(max);
 const lang = z.enum(["es", "en", "pt"]);
 const dateOrNull = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable();
-const url = z.union([z.literal(""), z.string().url().max(500)]);
+// Only http(s) links: no javascript: or data: URLs that could run code when clicked.
+const httpUrl = z.string().url().max(500).refine((u) => /^https?:\/\//i.test(u), "http(s) only");
+const url = z.union([z.literal(""), httpUrl]);
 
 // ------------------------------------------------------------- auth
 
@@ -183,6 +186,13 @@ export async function respondApprovalAction(approvalId: string, status: "approve
 
 // ------------------------------------------------------------- files
 
+/** Our Blob store's host, from its token (vercel_blob_rw_<storeId>_<secret>), so links to other stores are refused. */
+function isOwnBlobHost(host: string) {
+  const storeId = process.env.BLOB_READ_WRITE_TOKEN?.split("_")[3]?.toLowerCase();
+  if (storeId) return host === `${storeId}.public.blob.vercel-storage.com`;
+  return host.endsWith(".public.blob.vercel-storage.com");
+}
+
 export async function registerFileAction(input: {
   projectId: string;
   url: string;
@@ -195,8 +205,8 @@ export async function registerFileAction(input: {
   const v = z
     .object({
       projectId: id,
-      url: z.string().url(),
-      pathname: z.string(),
+      url: httpUrl,
+      pathname: z.string().max(500),
       name: text(200).min(1),
       size: z.number().int().nonnegative(),
       kind: z.enum(["photo", "logo", "document", "other"]),
@@ -206,7 +216,7 @@ export async function registerFileAction(input: {
   const s = await requireProject(v.projectId);
   // Only accept files that our upload route put in this project's folder.
   const u = new URL(v.url);
-  if (!u.hostname.endsWith(".blob.vercel-storage.com") || !u.pathname.startsWith(`/projects/${v.projectId}/`)) {
+  if (u.protocol !== "https:" || !isOwnBlobHost(u.hostname) || !u.pathname.startsWith(`/projects/${v.projectId}/`)) {
     throw new Error("bad file url");
   }
   return (await one<ProjectFile>(
@@ -306,6 +316,8 @@ const newLead = z.object({
 export async function createLeadAction(input: z.infer<typeof newLead>) {
   const v = newLead.parse(input);
   const score = diagnosisScore(v.answers); // never trust the score from the browser
+  // 5 per visitor per hour; the global cap below stops a flood from many IPs.
+  if (!(await hit(`lead-ip:${await clientIp()}`, 5, 60 * 60))) throw new Error("busy");
   const recent = await one<{ n: number }>("select count(*)::int as n from leads where created_at > now() - interval '1 hour'");
   if ((recent?.n ?? 0) > 60) throw new Error("busy");
   await q(
