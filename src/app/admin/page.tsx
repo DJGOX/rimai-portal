@@ -36,7 +36,7 @@ export default function AdminHome() {
     .sort((a, b) => Number(b.p.status === "active") - Number(a.p.status === "active"));
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="w-full">
       <PageHeader title={t.admin.title} />
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {kpis.map((k) => (

@@ -20,7 +20,7 @@ export default function PortalHome() {
   const first = client.contactName.split(" ")[0];
 
   return (
-    <div className="stagger mx-auto max-w-5xl">
+    <div className="stagger w-full">
       <header className="mb-8">
         <p className="text-mute">{client.businessName}</p>
         <h1 className="text-[32px] leading-tight font-semibold tracking-tight sm:text-5xl">

@@ -27,12 +27,12 @@ export default function LeadsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="w-full">
       <PageHeader title={t.admin.leadsTitle} lead={t.admin.leadsLead} />
       {!leads ? (
         <Spinner label={t.common.loading} />
       ) : leads.length ? (
-        <ul className="grid gap-4">
+        <ul className="grid gap-4 xl:grid-cols-2">
           {leads.map((l) => {
             const missing = DIAGNOSIS_ITEMS.filter((i) => !l.answers[i.key]);
             const tone = l.score < 40 ? "rose" : l.score < 75 ? "amber" : "teal";

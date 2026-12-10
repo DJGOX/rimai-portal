@@ -90,7 +90,7 @@ export function ApprovalList({ approvals, canRespond, onChange }: { approvals: A
   return (
     <div className="grid gap-8">
       {!!pending.length && (
-        <section className="grid gap-4">
+        <section className="grid items-start gap-4 xl:grid-cols-2 xl:[&>h2]:col-span-2">
           <h2 className="text-sm font-semibold tracking-wide text-mute uppercase">{t.approvals.pending}</h2>
           {pending.map((a) => (
             <ApprovalCard key={a.id} a={a} canRespond={canRespond} onChange={onChange} />
@@ -98,7 +98,7 @@ export function ApprovalList({ approvals, canRespond, onChange }: { approvals: A
         </section>
       )}
       {!!done.length && (
-        <section className="grid gap-4">
+        <section className="grid items-start gap-4 xl:grid-cols-2 xl:[&>h2]:col-span-2">
           <h2 className="text-sm font-semibold tracking-wide text-mute uppercase">{t.approvals.history}</h2>
           {done.map((a) => (
             <ApprovalCard key={a.id} a={a} canRespond={false} onChange={onChange} />

@@ -17,7 +17,7 @@ export default function PaymentsPage() {
   const pkg = PACKAGES[client.packageId];
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="w-full">
       <PageHeader title={t.payments.title} lead={t.payments.lead} />
 
       <Card tone="dark">
@@ -36,7 +36,7 @@ export default function PaymentsPage() {
         </div>
       </Card>
 
-      <ul className="mt-6 grid gap-3">
+      <ul className="mt-6 grid gap-3 xl:grid-cols-2">
         {payments.map((p) => (
           <li key={p.id}>
             <Card className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

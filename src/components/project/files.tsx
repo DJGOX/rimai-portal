@@ -117,7 +117,7 @@ export function FileManager({ projectId, files, by, onChange }: { projectId: str
       </Card>
 
       {files.length ? (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 2xl:grid-cols-6">
           {files.map((f) => {
             const isImg = f.url && (f.kind === "photo" || f.kind === "logo" || /\.(jpe?g|png|webp|gif|heic)$/i.test(f.name));
             const canDelete = by === "admin" || f.uploadedBy === "client";

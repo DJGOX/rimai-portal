@@ -9,7 +9,7 @@ export default function FilesPage() {
   const { t } = useI18n();
   const { bundle, reload } = usePortal();
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="w-full">
       <PageHeader title={t.files.title} lead={t.files.lead} />
       <FileManager projectId={bundle.project.id} files={bundle.files} by="client" onChange={reload} />
     </div>

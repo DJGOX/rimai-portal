@@ -9,7 +9,7 @@ export default function CatalogPage() {
   const { t } = useI18n();
   const { bundle } = usePortal();
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="w-full">
       <PageHeader title={t.catalog.title} lead={t.catalog.lead} />
       <CatalogEditor clientId={bundle.client.id} />
     </div>

@@ -9,7 +9,7 @@ export default function ApprovalsPage() {
   const { t } = useI18n();
   const { bundle, reload } = usePortal();
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="w-full">
       <PageHeader title={t.approvals.title} lead={t.approvals.lead} />
       <ApprovalList approvals={bundle.approvals} canRespond onChange={reload} />
     </div>

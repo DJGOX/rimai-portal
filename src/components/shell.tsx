@@ -54,7 +54,7 @@ export function AppShell({ role, nav, children }: { role: Role; nav: NavItem[]; 
   return (
     <div className="min-h-dvh bg-paper/60">
       <DemoBanner />
-      <div className="mx-auto flex max-w-[1240px]">
+      <div className="flex">
         {/* sidebar: tablet landscape and up */}
         <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-line bg-white px-4 py-6 lg:flex">
           <Link href={nav[0].href} className="px-3">

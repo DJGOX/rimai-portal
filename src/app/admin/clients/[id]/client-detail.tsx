@@ -267,7 +267,7 @@ export function ClientDetail({ params }: { params: Promise<{ id: string }> }) {
   const phone = b.client.phone.replace(/\D/g, "");
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="w-full">
       <Link href="/admin/clients" className="mb-4 inline-flex items-center gap-1.5 text-sm text-mute hover:text-ink">
         <IconBack className="size-4" /> {t.admin.clients}
       </Link>

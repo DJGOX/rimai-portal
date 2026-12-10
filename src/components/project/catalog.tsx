@@ -114,7 +114,7 @@ export function CatalogEditor({ clientId }: { clientId: string }) {
       {Object.entries(groups).map(([cat, list]) => (
         <section key={cat}>
           <h2 className="mb-3 text-sm font-semibold tracking-wide text-mute uppercase">{cat}</h2>
-          <ul className="grid gap-3">
+          <ul className="grid gap-3 xl:grid-cols-2">
             {list.map((i) => (
               <li key={i.id}>
                 <Card className={cx("transition", !i.available && "opacity-70")}>

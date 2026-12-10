@@ -114,7 +114,7 @@ export default function ClientsPage() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="w-full">
       <PageHeader
         title={t.admin.clients}
         action={
@@ -138,7 +138,7 @@ export default function ClientsPage() {
       {!clients ? (
         <Spinner label={t.common.loading} />
       ) : clients.length ? (
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
           {clients.map((c) => (
             <li key={c.id}>
               <Link href={`/admin/clients/${c.id}`} className="group block h-full">
