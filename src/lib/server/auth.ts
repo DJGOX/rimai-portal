@@ -29,29 +29,49 @@ async function identify(email: string): Promise<{ role: "admin" | "client"; clie
   return c ? { role: "client", clientId: c.id, name: c.contact_name } : null;
 }
 
-async function sendEmail(to: string, code: string) {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) {
-    // Local development without an email provider: the code shows in the terminal.
-    console.info(`[login] code for ${to}: ${code}`);
-    return;
-  }
-  const from = process.env.EMAIL_FROM ?? "Rimai Labs <onboarding@resend.dev>";
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from,
-      to,
-      subject: `${code} · Rimai Labs`,
-      text: `Tu código para entrar al portal de Rimai Labs es ${code}. Vence en ${CODE_MINUTES} minutos.\n\nYour Rimai Labs portal code is ${code}.\nSeu código do portal Rimai Labs é ${code}.`,
-      html: `<div style="font-family:system-ui,sans-serif;color:#0B1220;max-width:420px;margin:auto;padding:24px">
+function emailBody(code: string) {
+  return {
+    subject: `${code} · Rimai Labs`,
+    text: `Tu código para entrar al portal de Rimai Labs es ${code}. Vence en ${CODE_MINUTES} minutos.\n\nYour Rimai Labs portal code is ${code}.\nSeu código do portal Rimai Labs é ${code}.`,
+    html: `<div style="font-family:system-ui,sans-serif;color:#0B1220;max-width:420px;margin:auto;padding:24px">
         <p style="font-size:15px">Tu código para entrar al portal de <b>Rimai Labs</b>:</p>
         <p style="font-size:34px;letter-spacing:8px;font-weight:700;color:#0A9E86;margin:16px 0">${code}</p>
         <p style="font-size:13px;color:#5b6475">Vence en ${CODE_MINUTES} minutos. Si no lo pediste, ignora este correo.<br>Your code · Seu código</p></div>`,
-    }),
-  });
-  if (!res.ok) throw new Error(`email failed: ${res.status}`);
+  };
+}
+
+/**
+ * Sends the sign-in code. Uses Resend when RESEND_API_KEY is set (needs a verified domain),
+ * otherwise a Gmail account with an app password (SMTP_USER + SMTP_PASS).
+ */
+async function sendEmail(to: string, code: string) {
+  const body = emailBody(code);
+  const key = process.env.RESEND_API_KEY;
+  if (key) {
+    const from = process.env.EMAIL_FROM ?? "Rimai Labs <onboarding@resend.dev>";
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from, to, ...body }),
+    });
+    if (!res.ok) throw new Error(`email failed: ${res.status}`);
+    return;
+  }
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_PASS;
+  if (user && pass) {
+    const nodemailer = await import("nodemailer");
+    const transport = nodemailer.createTransport({
+      host: process.env.SMTP_HOST ?? "smtp.gmail.com",
+      port: Number(process.env.SMTP_PORT ?? 465),
+      secure: true,
+      auth: { user, pass: pass.replace(/\s+/g, "") },
+    });
+    await transport.sendMail({ from: process.env.EMAIL_FROM ?? `Rimai Labs <${user}>`, to, ...body });
+    return;
+  }
+  // Local development without an email provider: the code shows in the terminal.
+  console.info(`[login] code for ${to}: ${code}`);
 }
 
 export async function requestCode(rawEmail: string) {

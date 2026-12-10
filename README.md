@@ -21,7 +21,7 @@ Spanish, English and Portuguese everywhere (switch in the header). Responsive fo
 - Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Zod
 - **Neon Postgres** (free plan) for data, through server actions that check who is signed in on every call
 - **Vercel Blob** (free on Hobby) for uploaded files, uploaded straight from the browser with short-lived tokens
-- Own email-code sign-in (codes and session tokens stored hashed, httpOnly cookie, 60-day sessions); email via **Resend**
+- Own email-code sign-in (codes and session tokens stored hashed, httpOnly cookie, 60-day sessions); email via a Gmail app password, or **Resend** once the domain is verified
 - Service worker for an offline shell, web manifest with maskable icons
 
 Why not Supabase: the free account already holds two active projects. Why not Firebase: Cloud Storage now needs the paid Blaze plan.
@@ -44,14 +44,14 @@ npm run db:migrate     # creates the tables in db/schema.sql
 npm run dev
 ```
 
-Without `RESEND_API_KEY`, sign-in codes are printed in the terminal instead of emailed.
+Without `SMTP_USER`/`SMTP_PASS` or `RESEND_API_KEY`, sign-in codes are printed in the terminal instead of emailed.
 
 ## Go live on Vercel
 
 1. Import this repo in Vercel.
 2. Storage → add **Neon** (free) and a **Blob** store (public) to the project. They set `DATABASE_URL` and `BLOB_READ_WRITE_TOKEN`.
-3. Add `ADMIN_EMAILS` (your email), `RESEND_API_KEY` and `EMAIL_FROM` (a domain verified in Resend).
-4. Run `npm run db:migrate` once with the production `DATABASE_URL`, then redeploy.
+3. Add `ADMIN_EMAILS` (your email) and the email settings: `SMTP_USER` + `SMTP_PASS` (Gmail app password), or `RESEND_API_KEY` + `EMAIL_FROM` (a domain verified in Resend).
+4. Redeploy. Every build runs `scripts/migrate.mjs` first, so the tables are created automatically (the schema is safe to run again).
 5. In the panel, create a client with the email they will use. They open the portal, type that email and get their code.
 
 Uploaded files live at long random URLs on Vercel Blob (public store). Fine for photos that end up on the client's website; do not upload private documents such as IDs.
