@@ -9,7 +9,6 @@ const ALLOWED = [
   "image/heic",
   "image/heif",
   "image/gif",
-  "image/svg+xml",
   "application/pdf",
   "application/zip",
   "application/msword",
