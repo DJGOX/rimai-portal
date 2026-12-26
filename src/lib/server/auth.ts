@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import type { Session } from "../types";
 import { one, q } from "./db";
 import { clientIp, hit, isBlocked, pruneRateLimits } from "./rate-limit";
@@ -100,7 +100,8 @@ export async function requestCode(rawEmail: string) {
   await sendEmail(email, code);
 }
 
-export async function verifyCode(rawEmail: string, code: string): Promise<Session | null> {
+/** Checks the code and opens a session. The caller hands the token over: cookie on the web, JSON in the app. */
+export async function openSession(rawEmail: string, code: string): Promise<{ session: Session; token: string } | null> {
   const email = norm(rawEmail);
   const ip = await clientIp();
   if (!(await hit(`verify-ip:${ip}`, 30, 15 * 60))) return null;
@@ -128,21 +129,34 @@ export async function verifyCode(rawEmail: string, code: string): Promise<Sessio
     [hash(token), email, who.role, who.clientId, SESSION_DAYS],
   );
   await q("delete from sessions where expires_at < now()");
+  return { token, session: { userId: email, role: who.role, clientId: who.clientId, name: who.name || email, email } };
+}
+
+/** Web sign-in: same check, with the token kept in an httpOnly cookie. */
+export async function verifyCode(rawEmail: string, code: string): Promise<Session | null> {
+  const opened = await openSession(rawEmail, code);
+  if (!opened) return null;
   // Drop any session cookie the browser had before signing in (no session fixation).
   const old = (await cookies()).get(COOKIE)?.value;
   if (old) await q("delete from sessions where token_hash = $1", [hash(old)]);
-  (await cookies()).set(COOKIE, token, {
+  (await cookies()).set(COOKIE, opened.token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
     maxAge: SESSION_DAYS * 86400,
   });
-  return { userId: email, role: who.role, clientId: who.clientId, name: who.name || email, email };
+  return opened.session;
+}
+
+/** The mobile app sends its token as "Authorization: Bearer <token>"; the web uses the cookie. */
+async function sessionToken() {
+  const bearer = (await headers()).get("authorization")?.match(/^Bearer ([\w-]{20,100})$/)?.[1];
+  return bearer ?? (await cookies()).get(COOKIE)?.value;
 }
 
 export async function currentSession(): Promise<Session | null> {
-  const token = (await cookies()).get(COOKIE)?.value;
+  const token = await sessionToken();
   if (!token) return null;
   const s = await one<{ email: string; role: "admin" | "client"; client_id: string | null; name: string | null }>(
     `select s.email, s.role, s.client_id, c.contact_name as name
@@ -163,10 +177,10 @@ export async function currentSession(): Promise<Session | null> {
 }
 
 export async function endSession() {
-  const jar = await cookies();
-  const token = jar.get(COOKIE)?.value;
+  const token = await sessionToken();
   if (token) await q("delete from sessions where token_hash = $1", [hash(token)]);
-  jar.delete(COOKIE);
+  const jar = await cookies();
+  if (jar.has(COOKIE)) jar.delete(COOKIE);
 }
 
 export class Forbidden extends Error {}

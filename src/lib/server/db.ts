@@ -27,3 +27,9 @@ export async function q<T = Row>(text: string, params: unknown[] = []): Promise<
 export async function one<T = Row>(text: string, params: unknown[] = []): Promise<T | null> {
   return (await q<T>(text, params))[0] ?? null;
 }
+
+/** Runs several statements as one transaction: all of them, or none. */
+export async function tx(statements: [text: string, params: unknown[]][]) {
+  const db = sql();
+  await db.transaction(statements.map(([text, params]) => db.query(text, params)));
+}

@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
+    "i18n:export": "node --experimental-strip-types scripts/export-i18n.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

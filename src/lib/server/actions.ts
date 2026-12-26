@@ -14,8 +14,9 @@ import type {
   Session,
   Stage,
 } from "../types";
-import { currentSession, endSession, requestCode, requireAdmin, requireClient, requireProject, verifyCode } from "./auth";
-import { one, q } from "./db";
+import { currentSession, endSession, Forbidden, requestCode, requireAdmin, requireClient, requireProject, verifyCode } from "./auth";
+import { deleteBlobs, isProjectFile, MAX_FILE_BYTES, readUrlFor, storesPrivately, uploadUrlFor } from "./blob";
+import { one, q, tx } from "./db";
 import { clientIp, hit } from "./rate-limit";
 
 // ------------------------------------------------------------- selects
@@ -25,7 +26,8 @@ const C = `id, business_name as "businessName", contact_name as "contactName", e
 const P = `id, client_id as "clientId", title, status, site_url as "siteUrl", started_at as "startedAt", due_date::text as "dueDate"`;
 const S = `id, project_id as "projectId", position, key, status, note, done_at as "doneAt"`;
 const A = `id, project_id as "projectId", title, description, link, status, feedback, created_at as "createdAt", responded_at as "respondedAt"`;
-const F = `id, project_id as "projectId", name, kind, url, size::int as size, uploaded_by as "uploadedBy", note, created_at as "createdAt"`;
+const F = `id, project_id as "projectId", name, kind,
+  case when private then '/api/files/' || id else url end as url, size::int as size, uploaded_by as "uploadedBy", note, created_at as "createdAt"`;
 const PAY = `id, project_id as "projectId", label, amount_cents as "amountCents", due_date::text as "dueDate", status, paid_at as "paidAt"`;
 const I = `id, client_id as "clientId", name, description, category, price_cents as "priceCents", available, updated_at as "updatedAt"`;
 const L = `id, business_name as "businessName", contact_name as "contactName", phone, email, city, industry, answers, score,
@@ -55,6 +57,32 @@ export async function verifyLoginCodeAction(email: string, code: string) {
 
 export async function signOutAction() {
   await endSession();
+}
+
+/**
+ * The client deletes their own account: files, catalog, approvals, contact details and sign-in go for good.
+ * Only the business name, project and payment records stay, for Rimai Labs' accounts.
+ */
+export async function deleteAccountAction() {
+  const s = await currentSession();
+  if (!s?.clientId || s.role !== "client") throw new Forbidden("forbidden");
+  const mine = "(select id from projects where client_id = $1)";
+  // Files first: if storage fails, nothing else is touched and the client can try again.
+  await deleteBlobs(await q<{ url: string; private: boolean }>(`select url, private from files where project_id in ${mine}`, [s.clientId]));
+  await tx([
+    [`delete from files where project_id in ${mine}`, [s.clientId]],
+    [`delete from approvals where project_id in ${mine}`, [s.clientId]],
+    [`update stages set note = '' where project_id in ${mine}`, [s.clientId]],
+    ["update projects set status = 'done', site_url = '' where client_id = $1", [s.clientId]],
+    ["delete from catalog_items where client_id = $1", [s.clientId]],
+    ["delete from login_codes where email = $1", [s.email]],
+    ["delete from sessions where client_id = $1", [s.clientId]],
+    [
+      `update clients set contact_name = '', phone = '', city = '', industry = '',
+         email = 'deleted-' || id || '@account.invalid' where id = $1`,
+      [s.clientId],
+    ],
+  ]);
 }
 
 // ------------------------------------------------------------- clients
@@ -186,17 +214,17 @@ export async function respondApprovalAction(approvalId: string, status: "approve
 
 // ------------------------------------------------------------- files
 
-/** Our Blob store's host, from its token (vercel_blob_rw_<storeId>_<secret>), so links to other stores are refused. */
-function isOwnBlobHost(host: string) {
-  const storeId = process.env.BLOB_READ_WRITE_TOKEN?.split("_")[3]?.toLowerCase();
-  if (storeId) return host === `${storeId}.public.blob.vercel-storage.com`;
-  return host.endsWith(".public.blob.vercel-storage.com");
+/** Step 1 of an upload: a short-lived URL that takes the file straight to storage. */
+export async function uploadUrlAction(projectId: string, name: string, size: number): Promise<string> {
+  z.number().int().nonnegative().max(MAX_FILE_BYTES).parse(size);
+  await requireProject(id.parse(projectId));
+  return uploadUrlFor(projectId, text(200).min(1).parse(name));
 }
 
+/** Step 2: records the uploaded file in the project. */
 export async function registerFileAction(input: {
   projectId: string;
   url: string;
-  pathname: string;
   name: string;
   size: number;
   kind: ProjectFile["kind"];
@@ -206,7 +234,6 @@ export async function registerFileAction(input: {
     .object({
       projectId: id,
       url: httpUrl,
-      pathname: z.string().max(500),
       name: text(200).min(1),
       size: z.number().int().nonnegative(),
       kind: z.enum(["photo", "logo", "document", "other"]),
@@ -214,27 +241,33 @@ export async function registerFileAction(input: {
     })
     .parse(input);
   const s = await requireProject(v.projectId);
-  // Only accept files that our upload route put in this project's folder.
-  const u = new URL(v.url);
-  if (u.protocol !== "https:" || !isOwnBlobHost(u.hostname) || !u.pathname.startsWith(`/projects/${v.projectId}/`)) {
-    throw new Error("bad file url");
-  }
+  if (!isProjectFile(v.url, v.projectId)) throw new Forbidden("bad file url");
   return (await one<ProjectFile>(
-    `insert into files (project_id, name, kind, url, size, uploaded_by, note) values ($1,$2,$3,$4,$5,$6,$7) returning ${F}`,
-    [v.projectId, v.name, v.kind, v.url, v.size, s.role, v.note],
+    `insert into files (project_id, name, kind, url, size, uploaded_by, note, private) values ($1,$2,$3,$4,$5,$6,$7,$8) returning ${F}`,
+    [v.projectId, v.name, v.kind, v.url, v.size, s.role, v.note, storesPrivately()],
   ))!;
 }
 
+/** Where to open a file: private ones get a link that lasts 5 minutes. */
+export async function fileUrlAction(fileId: string): Promise<string> {
+  const row = await one<{ project_id: string; url: string; private: boolean }>("select project_id, url, private from files where id = $1", [
+    id.parse(fileId),
+  ]);
+  // Same answer for a file that does not exist and one that belongs to somebody else.
+  if (!row) throw new Forbidden("forbidden");
+  await requireProject(row.project_id);
+  return row.private ? readUrlFor(row.url) : row.url;
+}
+
 export async function deleteFileAction(fileId: string) {
-  const row = await one<{ project_id: string; url: string; uploaded_by: string }>(
-    "select project_id, url, uploaded_by from files where id = $1",
+  const row = await one<{ project_id: string; url: string; private: boolean; uploaded_by: string }>(
+    "select project_id, url, private, uploaded_by from files where id = $1",
     [id.parse(fileId)],
   );
   if (!row) return;
   const s = await requireProject(row.project_id);
-  if (s.role !== "admin" && row.uploaded_by !== "client") throw new Error("forbidden");
-  const { del } = await import("@vercel/blob");
-  await del(row.url).catch(() => {});
+  if (s.role !== "admin" && row.uploaded_by !== "client") throw new Forbidden("forbidden");
+  await deleteBlobs([row]);
   await q("delete from files where id = $1", [fileId]);
 }
 
@@ -280,7 +313,7 @@ export async function saveCatalogItemAction(item: Omit<CatalogItem, "updatedAt">
   await requireClient(v.clientId);
   // The item id must not belong to another client.
   const existing = await one<{ client_id: string }>("select client_id from catalog_items where id = $1", [v.id]);
-  if (existing && existing.client_id !== v.clientId) throw new Error("forbidden");
+  if (existing && existing.client_id !== v.clientId) throw new Forbidden("forbidden");
   return (await one<CatalogItem>(
     `insert into catalog_items (id, client_id, name, description, category, price_cents, available, updated_at)
      values ($1,$2,$3,$4,$5,$6,$7, now())

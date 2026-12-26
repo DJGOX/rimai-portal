@@ -83,6 +83,10 @@ export const demoApi: PortalApi = {
   async signOut() {
     localStorage.removeItem(SESSION_KEY);
   },
+  async deleteAccount() {
+    await tick();
+    localStorage.removeItem(SESSION_KEY);
+  },
 
   async listClients() {
     await tick();
