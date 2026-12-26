@@ -28,7 +28,7 @@ export const PACKAGES: Record<
 > = {
   start: { name: "Start", oneTimeCents: 89900, monthlyCents: 4900 },
   plus: { name: "Plus", oneTimeCents: 179900, monthlyCents: 9900 },
-  pro: { name: "Pro", oneTimeCents: 299900, monthlyCents: 49900 },
+  pro: { name: "Pro", oneTimeCents: 250000, monthlyCents: 49900 },
 };
 
 /** Split a total into 50/50 or three installments (cents, remainder on the last one). */

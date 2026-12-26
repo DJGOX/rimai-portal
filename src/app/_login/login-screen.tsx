@@ -45,7 +45,9 @@ export function LoginScreen() {
     setBusy(true);
     setError("");
     try {
-      setSession(await api.verifyLoginCode(email.trim(), code.trim()));
+      const s = await api.verifyLoginCode(email.trim(), code.trim());
+      if (s) setSession(s);
+      else setError(t.login.invalid);
     } catch {
       setError(t.login.invalid);
     } finally {
