@@ -1,5 +1,5 @@
 // Rimai Labs portal service worker: app shell offline, data always fresh.
-const CACHE = "rimai-portal-v1";
+const CACHE = "rimai-portal-v2";
 const SHELL = ["/", "/offline.html", "/brand/logo-light.svg", "/icon-192.png"];
 
 self.addEventListener("install", (e) => {
