@@ -1,6 +1,5 @@
 "use client";
 
-import { upload } from "@vercel/blob/client";
 import * as A from "../server/actions";
 import type { PortalApi } from "./api";
 
@@ -11,6 +10,7 @@ export const remoteApi: PortalApi = {
   sendLoginCode: (email) => A.sendLoginCodeAction(email),
   verifyLoginCode: (email, code) => A.verifyLoginCodeAction(email, code),
   signOut: () => A.signOutAction(),
+  deleteAccount: () => A.deleteAccountAction(),
 
   listClients: () => A.listClientsAction(),
   createClient: (input) => A.createClientAction(input),
@@ -23,13 +23,11 @@ export const remoteApi: PortalApi = {
   respondApproval: (id, status, feedback) => A.respondApprovalAction(id, status, feedback),
 
   async uploadFile(projectId, file, kind, note) {
-    const safe = file.name.replace(/[^\w.\-]+/g, "_").slice(-80) || "file";
-    const blob = await upload(`projects/${projectId}/${safe}`, file, {
-      access: "public",
-      handleUploadUrl: "/api/upload",
-      contentType: file.type || undefined,
-    });
-    return A.registerFileAction({ projectId, url: blob.url, pathname: blob.pathname, name: file.name, size: file.size, kind, note });
+    const uploadUrl = await A.uploadUrlAction(projectId, file.name, file.size);
+    const res = await fetch(uploadUrl, { method: "PUT", body: file });
+    if (!res.ok) throw new Error(`upload failed: ${res.status}`);
+    const blob = (await res.json()) as { url: string };
+    return A.registerFileAction({ projectId, url: blob.url, name: file.name, size: file.size, kind, note });
   },
   deleteFile: (id) => A.deleteFileAction(id),
 

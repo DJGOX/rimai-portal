@@ -63,6 +63,8 @@ create table if not exists files (
   note        text not null default '',
   created_at  timestamptz not null default now()
 );
+-- true: the file is in the private Blob store and only opens through /api/files/<id>.
+alter table files add column if not exists private boolean not null default false;
 create index if not exists files_project_idx on files (project_id);
 
 create table if not exists payments (
@@ -129,3 +131,6 @@ create table if not exists rate_limits (
   reset_at timestamptz not null
 );
 create index if not exists rate_limits_reset_idx on rate_limits (reset_at);
+
+-- Public copies of files already moved to the private store, kept here until their deletion succeeds.
+create table if not exists public_blobs_to_delete (url text primary key);

@@ -83,6 +83,11 @@ export function AppShell({ role, nav, children }: { role: Role; nav: NavItem[]; 
             <button onClick={() => signOut()} className="flex items-center gap-2 text-sm text-mute hover:text-ink">
               <IconLogout className="size-4" /> {t.common.signOut}
             </button>
+            {role === "client" && (
+              <Link href="/borrar-cuenta" className="text-xs text-mute hover:text-ink">
+                {t.account.delete}
+              </Link>
+            )}
           </div>
         </aside>
 
@@ -97,7 +102,14 @@ export function AppShell({ role, nav, children }: { role: Role; nav: NavItem[]; 
               </button>
             </div>
           </header>
-          <main className="stagger px-4 pt-6 pb-32 sm:px-8 sm:pt-10 lg:px-12 lg:pb-16">{children}</main>
+          <main className="stagger px-4 pt-6 pb-32 sm:px-8 sm:pt-10 lg:px-12 lg:pb-16">
+            {children}
+            {role === "client" && (
+              <Link href="/borrar-cuenta" className="mt-10 block text-center text-xs text-mute lg:hidden">
+                {t.account.delete}
+              </Link>
+            )}
+          </main>
         </div>
       </div>
 

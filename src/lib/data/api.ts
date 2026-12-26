@@ -31,6 +31,8 @@ export interface PortalApi {
   verifyLoginCode(email: string, code: string): Promise<Session | null>;
   demoLogin?(role: "admin" | "client"): Promise<Session>;
   signOut(): Promise<void>;
+  /** Clients only: deletes their account and data for good. */
+  deleteAccount(): Promise<void>;
 
   // clients & projects
   listClients(): Promise<Client[]>;
