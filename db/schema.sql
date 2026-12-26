@@ -131,3 +131,6 @@ create table if not exists rate_limits (
   reset_at timestamptz not null
 );
 create index if not exists rate_limits_reset_idx on rate_limits (reset_at);
+
+-- Public copies of files already moved to the private store, kept here until their deletion succeeds.
+create table if not exists public_blobs_to_delete (url text primary key);
