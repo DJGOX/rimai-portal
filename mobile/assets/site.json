@@ -1,0 +1,200 @@
+{
+ "services": [
+  {
+   "key": "web",
+   "name": {
+    "es": "Página web bilingüe",
+    "en": "Bilingual website",
+    "pt": "Site bilíngue"
+   },
+   "short": {
+    "es": "Tu negocio abierto 24/7, en tu idioma y el de tus clientes",
+    "en": "Your business open 24/7, in your language and theirs",
+    "pt": "Seu negócio aberto 24h, no seu idioma e no dos clientes"
+   },
+   "path": {
+    "es": "servicios/pagina-web",
+    "en": "en/services/website",
+    "pt": "pt/servicos/site"
+   }
+  },
+  {
+   "key": "maps",
+   "name": {
+    "es": "Google Maps",
+    "en": "Google Maps",
+    "pt": "Google Maps"
+   },
+   "short": {
+    "es": "Aparece cuando te buscan cerca",
+    "en": "Show up when people search nearby",
+    "pt": "Apareça quando procuram perto"
+   },
+   "path": {
+    "es": "servicios/google-maps",
+    "en": "en/services/google-maps",
+    "pt": "pt/servicos/google-maps"
+   }
+  },
+  {
+   "key": "wa",
+   "name": {
+    "es": "Catálogo y WhatsApp",
+    "en": "Catalog and WhatsApp",
+    "pt": "Catálogo e WhatsApp"
+   },
+   "short": {
+    "es": "Que te pidan por WhatsApp sin enredos",
+    "en": "Let customers order on WhatsApp, easily",
+    "pt": "Receba pedidos pelo WhatsApp sem confusão"
+   },
+   "path": {
+    "es": "servicios/whatsapp",
+    "en": "en/services/whatsapp",
+    "pt": "pt/servicos/whatsapp"
+   }
+  },
+  {
+   "key": "soc",
+   "name": {
+    "es": "Redes sociales",
+    "en": "Social media",
+    "pt": "Redes sociais"
+   },
+   "short": {
+    "es": "Instagram, Facebook y TikTok al día",
+    "en": "Instagram, Facebook and TikTok kept fresh",
+    "pt": "Instagram, Facebook e TikTok em dia"
+   },
+   "path": {
+    "es": "servicios/redes-sociales",
+    "en": "en/services/social-media",
+    "pt": "pt/servicos/redes-sociais"
+   }
+  },
+  {
+   "key": "vid",
+   "name": {
+    "es": "Videos y reels",
+    "en": "Videos and reels",
+    "pt": "Vídeos e reels"
+   },
+   "short": {
+    "es": "Anuncios cortos que detienen el scroll",
+    "en": "Short ads that stop the scroll",
+    "pt": "Anúncios curtos que param o scroll"
+   },
+   "path": {
+    "es": "servicios/videos",
+    "en": "en/services/videos",
+    "pt": "pt/servicos/videos"
+   }
+  },
+  {
+   "key": "app",
+   "name": {
+    "es": "Apps para tu negocio",
+    "en": "Apps for your business",
+    "pt": "Apps para o seu negócio"
+   },
+   "short": {
+    "es": "Tu negocio en la pantalla del celular",
+    "en": "Your business on their home screen",
+    "pt": "Seu negócio na tela do celular"
+   },
+   "path": {
+    "es": "servicios/apps",
+    "en": "en/services/apps",
+    "pt": "pt/servicos/apps"
+   }
+  },
+  {
+   "key": "qr",
+   "name": {
+    "es": "Flyers con QR",
+    "en": "QR code flyers",
+    "pt": "Panfletos com QR"
+   },
+   "short": {
+    "es": "Del papel a tu WhatsApp en un escaneo",
+    "en": "From paper to your WhatsApp in one scan",
+    "pt": "Do papel ao seu WhatsApp num scan"
+   },
+   "path": {
+    "es": "servicios/flyers-qr",
+    "en": "en/services/qr-flyers",
+    "pt": "pt/servicos/panfletos-qr"
+   }
+  },
+  {
+   "key": "nfc",
+   "name": {
+    "es": "Tarjetas de presentación y NFC",
+    "en": "Business cards and NFC",
+    "pt": "Cartões de visita e NFC"
+   },
+   "short": {
+    "es": "Un toque al celular y ya tienen tu contacto",
+    "en": "One tap on a phone and they have your contact",
+    "pt": "Um toque no celular e já têm seu contato"
+   },
+   "path": {
+    "es": "servicios/tarjetas-nfc",
+    "en": "en/services/nfc-business-cards",
+    "pt": "pt/servicos/cartoes-nfc"
+   }
+  }
+ ],
+ "work": [
+  {
+   "name": "Pollos El Chalán",
+   "image": "chalan.jpg",
+   "url": "https://webelchalan.vercel.app/",
+   "type": {
+    "es": "Restaurante peruano · East Boston",
+    "en": "Peruvian restaurant · East Boston",
+    "pt": "Restaurante peruano · East Boston"
+   }
+  },
+  {
+   "name": "SONICA",
+   "image": "sonica.jpg",
+   "url": "https://sonica-steel.vercel.app/",
+   "type": {
+    "es": "Producción de eventos · Boston",
+    "en": "Event production · Boston",
+    "pt": "Produção de eventos · Boston"
+   }
+  },
+  {
+   "name": "Worcester Fluids Technology",
+   "image": "wft.jpg",
+   "url": "https://wft-kappa.vercel.app/",
+   "type": {
+    "es": "Ingeniería industrial · Massachusetts",
+    "en": "Industrial engineering · Massachusetts",
+    "pt": "Engenharia industrial · Massachusetts"
+   }
+  },
+  {
+   "name": "AJA Tree Service",
+   "image": "aja.jpg",
+   "url": "https://haydee.vercel.app/",
+   "type": {
+    "es": "Árboles y jardinería · Massachusetts",
+    "en": "Tree service and landscaping · Massachusetts",
+    "pt": "Árvores e paisagismo · Massachusetts"
+   }
+  },
+  {
+   "name": "Ruta MA",
+   "image": "rutama.jpg",
+   "url": "https://ruta-ma-rmv.vercel.app/",
+   "type": {
+    "es": "App web educativa",
+    "en": "Education web app",
+    "pt": "App web educativo"
+   }
+  }
+ ]
+}
