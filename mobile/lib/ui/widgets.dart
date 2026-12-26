@@ -34,31 +34,36 @@ class Logo extends StatelessWidget {
   }
 }
 
-/// Shows the flag of the current language; tapping it offers the three flags.
-class LanguageButton extends StatelessWidget {
-  const LanguageButton({super.key});
+/// The language setting. Until someone changes it, the app follows the phone's language.
+class LanguagePanel extends StatelessWidget {
+  const LanguagePanel({super.key});
   static const _names = {'es': 'Español', 'en': 'English', 'pt': 'Português'};
 
   @override
   Widget build(BuildContext context) {
     final app = AppState.of(context);
-    return PopupMenuButton<String>(
-      tooltip: app.t('common.language'),
-      initialValue: app.lang,
-      onSelected: app.setLang,
-      color: Colors.white,
-      constraints: const BoxConstraints(minWidth: 76),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      itemBuilder: (_) => [
-        for (final l in languages)
-          PopupMenuItem(value: l, child: Center(child: Semantics(label: _names[l], child: Flag(l, width: 34)))),
-      ],
-      child: Padding(padding: const EdgeInsets.all(12), child: Semantics(label: _names[app.lang], child: Flag(app.lang))),
-    );
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(app.t('common.language'), style: h2),
+      const SizedBox(height: 10),
+      Panel(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Column(children: [
+          for (final l in languages)
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+              title: Text(_names[l]!),
+              selected: l == app.lang,
+              selectedColor: tealDeep,
+              trailing: l == app.lang ? const Icon(Icons.check, color: tealDeep) : null,
+              onTap: () => app.setLang(l),
+            ),
+        ]),
+      ),
+    ]);
   }
 }
 
-/// Top bar with the logo on the left and the flag on the right.
+/// Top bar with the logo on the left and the page's actions on the right.
 class TopBar extends StatelessWidget implements PreferredSizeWidget {
   const TopBar({super.key, required this.onLogo, this.actions = const []});
   final VoidCallback onLogo;
@@ -75,7 +80,7 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
         titleSpacing: 20,
         toolbarHeight: 58,
         title: Align(alignment: Alignment.centerLeft, child: Logo(onTap: onLogo)),
-        actions: [const LanguageButton(), ...actions, const SizedBox(width: 8)],
+        actions: [...actions, const SizedBox(width: 8)],
       );
 }
 

@@ -131,6 +131,8 @@ class AdminScreen extends StatelessWidget {
         const SizedBox(height: 30),
         PageTitle(app.t('app.adminTitle'), lead: app.t('app.adminLead')),
         FilledButton(onPressed: () => openUrl(Uri.parse('$portalUrl/admin')), child: Text(app.t('app.adminOpen'))),
+        const SizedBox(height: 28),
+        const LanguagePanel(),
         TextButton(onPressed: app.signOut, child: Text(app.t('common.signOut'))),
       ]),
     );

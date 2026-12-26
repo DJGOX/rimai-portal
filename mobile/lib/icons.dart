@@ -46,32 +46,3 @@ class AppIcon extends StatelessWidget {
     );
   }
 }
-
-const _flags = <String, String>{
-  'es':
-      '<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>',
-  'en':
-      '<rect width="30" height="20" fill="#B22234"/><rect y="1.538" width="30" height="1.538" fill="#fff"/><rect y="4.615" width="30" height="1.538" fill="#fff"/><rect y="7.692" width="30" height="1.538" fill="#fff"/><rect y="10.769" width="30" height="1.538" fill="#fff"/><rect y="13.846" width="30" height="1.538" fill="#fff"/><rect y="16.923" width="30" height="1.538" fill="#fff"/><rect width="12" height="10.769" fill="#3C3B6E"/><circle cx="1.40" cy="1.30" r=".45" fill="#fff"/><circle cx="3.60" cy="1.30" r=".45" fill="#fff"/><circle cx="5.80" cy="1.30" r=".45" fill="#fff"/><circle cx="8.00" cy="1.30" r=".45" fill="#fff"/><circle cx="10.20" cy="1.30" r=".45" fill="#fff"/><circle cx="2.50" cy="3.20" r=".45" fill="#fff"/><circle cx="4.70" cy="3.20" r=".45" fill="#fff"/><circle cx="6.90" cy="3.20" r=".45" fill="#fff"/><circle cx="9.10" cy="3.20" r=".45" fill="#fff"/><circle cx="1.40" cy="5.10" r=".45" fill="#fff"/><circle cx="3.60" cy="5.10" r=".45" fill="#fff"/><circle cx="5.80" cy="5.10" r=".45" fill="#fff"/><circle cx="8.00" cy="5.10" r=".45" fill="#fff"/><circle cx="10.20" cy="5.10" r=".45" fill="#fff"/><circle cx="2.50" cy="7.00" r=".45" fill="#fff"/><circle cx="4.70" cy="7.00" r=".45" fill="#fff"/><circle cx="6.90" cy="7.00" r=".45" fill="#fff"/><circle cx="9.10" cy="7.00" r=".45" fill="#fff"/><circle cx="1.40" cy="8.90" r=".45" fill="#fff"/><circle cx="3.60" cy="8.90" r=".45" fill="#fff"/><circle cx="5.80" cy="8.90" r=".45" fill="#fff"/><circle cx="8.00" cy="8.90" r=".45" fill="#fff"/><circle cx="10.20" cy="8.90" r=".45" fill="#fff"/>',
-  'pt':
-      '<rect width="30" height="20" fill="#009C3B"/><path d="M15 2.2 27.6 10 15 17.8 2.4 10z" fill="#FFDF00"/><circle cx="15" cy="10" r="5" fill="#002776"/><path d="M10.2 8.9c3.3-.6 6.9.1 9.7 2" stroke="#fff" stroke-width=".9" fill="none"/>',
-};
-
-class Flag extends StatelessWidget {
-  const Flag(this.lang, {super.key, this.width = 28});
-  final String lang;
-  final double width;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: const Color(0x1F0B1220)),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: SvgPicture.string(
-          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20">${_flags[lang]}</svg>',
-          width: width,
-          height: width * 2 / 3,
-        ),
-      );
-}

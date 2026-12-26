@@ -100,7 +100,7 @@ void main() {
     expect(find.text('La foto más grande'), findsOneWidget);
   });
 
-  testWidgets('the demo follows the flag: no Spanish left in English or Portuguese', (tester) async {
+  testWidgets('the demo follows the language: no Spanish left in English or Portuguese', (tester) async {
     final app = await open(tester);
     await app.startDemo();
     String texts() {
@@ -120,6 +120,18 @@ void main() {
       expect([for (final (i, s) in now.indexed) if (s == es[i]) s], isEmpty);
     }
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('the language is changed in the account, for the whole app', (tester) async {
+    final app = await open(tester);
+    await tapText(tester, app.t('app.demo'));
+    await tester.tap(find.byTooltip(app.t('account.title')));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'English');
+    expect(find.text('My account'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Rimai Labs').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Hi, Ana'), findsOneWidget);
   });
 
   testWidgets('the logo goes back to the first tab', (tester) async {

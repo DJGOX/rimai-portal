@@ -49,6 +49,9 @@ class _AccountScreenState extends State<AccountScreen> {
             Text(app.session?.email ?? '', style: const TextStyle(color: mute)),
           ]),
         ),
+        const SizedBox(height: 14),
+        const LanguagePanel(),
+        const SizedBox(height: 8),
         OutlinedButton(
           onPressed: _busy
               ? null
