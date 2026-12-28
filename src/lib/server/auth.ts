@@ -106,19 +106,21 @@ export async function openSession(rawEmail: string, code: string): Promise<{ ses
   const ip = await clientIp();
   if (!(await hit(`verify-ip:${ip}`, 30, 15 * 60))) return null;
   if (await isBlocked(`fail-email:${email}`, MAX_FAILS_PER_HOUR)) return null;
-  const row = await one<{ code_hash: string; attempts: number; expired: boolean }>(
-    "select code_hash, attempts, expires_at < now() as expired from login_codes where email = $1",
-    [email],
+  // Counts the guess before comparing, in one statement: many guesses sent at once cannot go past the limit.
+  const row = await one<{ code_hash: string }>(
+    "update login_codes set attempts = attempts + 1 where email = $1 and attempts < $2 and expires_at > now() returning code_hash",
+    [email, MAX_ATTEMPTS],
   );
-  if (!row || row.expired || row.attempts >= MAX_ATTEMPTS) return null;
+  if (!row) return null;
   const a = Buffer.from(row.code_hash);
   const b = Buffer.from(hash(email + ":" + code.trim()));
   if (a.length !== b.length || !timingSafeEqual(a, b)) {
-    await q("update login_codes set attempts = attempts + 1 where email = $1", [email]);
     await hit(`fail-email:${email}`, MAX_FAILS_PER_HOUR, 60 * 60);
     return null;
   }
-  await q("delete from login_codes where email = $1", [email]);
+  // Whoever deletes the code gets in, so each code opens one session only.
+  const used = await one("delete from login_codes where email = $1 and code_hash = $2 returning email", [email, row.code_hash]);
+  if (!used) return null;
   const who = await identify(email);
   if (!who) return null;
 
