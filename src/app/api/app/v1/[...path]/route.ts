@@ -83,6 +83,9 @@ async function handle(request: Request, { params }: { params: Promise<{ path: st
   const reply = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
   if (!handler) return reply({ error: "not_found" }, 404);
   try {
+    // The phone app sends no Origin. Another website must not use the portal's cookie through this API.
+    const origin = request.headers.get("origin");
+    if (origin && URL.parse(origin)?.host !== request.headers.get("host")) throw new HttpError(403, "forbidden");
     const body = request.method === "GET" ? {} : await readBody(request);
     return reply((await handler(path[1] ?? "", body)) ?? { ok: true });
   } catch (e) {
